@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SVNTISVN TRAVEL PLANNER - TRAVEL WITH TRUST</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+      /* --- PDF EXPORT STYLES (AESTHETICS OVERHAUL V2) --- */
+      .pdf-layout-container {
+        position: absolute;
+        left: -9999px;
+        top: 0;
+        z-index: -1;
+        background-color: #ffffff !important;
+        font-family: 'Roboto', sans-serif;
+      }
+      .pdf-layout {
+        width: 210mm; /* A4 width */
+        min-height: 297mm; /* A4 height */
+        box-sizing: border-box;
+        color: #334155; /* slate-700 */
+        font-size: 9.5pt;
+        line-height: 1.5;
+      }
+      .pdf-layout h1, .pdf-layout h2, .pdf-layout h3, .pdf-layout h4 {
+        color: #0f172a; /* slate-900 */
+        line-height: 1.2;
+        font-weight: 700;
+      }
+      .pdf-page {
+        page-break-before: always;
+        padding: 15mm;
+        box-sizing: border-box;
+      }
+      .pdf-layout .pdf-cover-page {
+         display: flex;
+         flex-direction: column;
+         justify-content: center;
+         align-items: center;
+         text-align: center;
+         height: 282mm; /* Full page height minus padding */
+         padding: 15mm;
+         box-sizing: border-box;
+      }
+      .pdf-layout .pdf-cover-page h1 {
+        font-size: 34pt;
+        font-weight: 900;
+        letter-spacing: -1px;
+        margin-bottom: 12px;
+      }
+      .pdf-layout .pdf-cover-page p {
+        font-size: 16pt;
+        color: #64748b; /* slate-500 */
+      }
+      .pdf-layout .pdf-cover-footer {
+          position: absolute;
+          bottom: 10mm;
+          left: 0;
+          right: 0;
+          text-align: center;
+          font-size: 8pt;
+          color: #94a3b8; /* slate-400 */
+      }
+       .pdf-layout .pdf-day-header {
+        border-bottom: 2px solid #e2e8f0; /* slate-200 */
+        padding-bottom: 10px;
+        margin-bottom: 20px;
+      }
+      .pdf-layout .pdf-day-header h2 {
+        font-size: 24pt;
+        font-weight: 900;
+      }
+      .pdf-layout .pdf-day-header p {
+        font-size: 13pt;
+        color: #0ea5e9; /* sky-500 */
+        font-weight: 500;
+      }
+      .pdf-layout .pdf-activity {
+        margin-left: 10mm;
+        padding-left: 12mm;
+        border-left: 2px dotted #cbd5e1; /* slate-300 */
+        padding-bottom: 16px;
+        position: relative;
+      }
+       .pdf-layout .pdf-activity:last-child {
+        border-left: none;
+        padding-bottom: 0;
+      }
+      .pdf-layout .pdf-activity-icon {
+        position: absolute;
+        left: -10px;
+        top: 2px;
+        width: 20px;
+        height: 20px;
+        background: #fff;
+        border-radius: 50%;
+        border: 2px solid #94a3b8; /* slate-400 */
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: #64748b; /* slate-500 */
+      }
+      .pdf-layout .pdf-activity-time {
+        font-size: 9pt;
+        font-weight: 700;
+        color: #64748b; /* slate-500 */
+        margin-bottom: 2px;
+      }
+      .pdf-layout .pdf-activity-name {
+        font-size: 14pt;
+        font-weight: 700;
+        margin-bottom: 4px;
+      }
+      .pdf-layout .pdf-activity-cost {
+        font-size: 11pt;
+        font-weight: 700;
+        color: #1e293b; /* slate-800 */
+      }
+      .pdf-layout .pdf-activity-description {
+        font-size: 10pt;
+        color: #475569; /* slate-600 */
+        margin-top: 6px;
+      }
+      .pdf-activity-extra-details {
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid #f1f5f9; /* slate-100 */
+        font-size: 9pt;
+      }
+      .pdf-activity-detail-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #475569; /* slate-600 */
+        margin-bottom: 4px;
+      }
+      .pdf-insider-tip {
+        background-color: #fffbeb; /* amber-50 */
+        border-left: 3px solid #f59e0b; /* amber-500 */
+        padding: 8px 12px;
+        margin-top: 10px;
+        font-size: 9pt;
+        color: #78350f; /* amber-900 */
+      }
+      .pdf-user-reviews-container { margin-top: 12px; }
+      .pdf-user-review {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        font-style: italic;
+        color: #475569; /* slate-600 */
+        border-top: 1px solid #f1f5f9; /* slate-100 */
+        padding-top: 8px;
+        margin-top: 8px;
+      }
+      .pdf-user-review:first-child { border-top: none; margin-top: 0; padding-top: 0; }
+      .pdf-layout .pdf-section-header {
+        font-size: 20pt;
+        font-weight: 900;
+        border-bottom: 1.5px solid #e2e8f0; /* slate-200 */
+        padding-bottom: 8px;
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .pdf-two-column-list {
+        columns: 2;
+        gap: 24px;
+      }
+      .pdf-two-column-list > div {
+        break-inside: avoid;
+        padding-bottom: 12px;
+      }
+      .pdf-grid-2-col {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15mm;
+        align-items: start;
+      }
+      .pdf-grid-2-col > div {
+        break-inside: avoid;
+      }
+      .pdf-list-category {
+        font-weight: 700;
+        font-size: 12pt;
+        color: #1e293b; /* slate-800 */
+        margin-bottom: 6px;
+      }
+      .pdf-list {
+        list-style-position: inside;
+        padding-left: 0;
+        margin-bottom: 16px;
+      }
+       .pdf-list li {
+        font-size: 10pt;
+        margin-bottom: 4px;
+      }
+       .pdf-info-box {
+        background-color: #f8fafc; /* slate-50 */
+        border-left: 4px solid #0ea5e9; /* sky-500 */
+        border-radius: 0 8px 8px 0;
+        padding: 14px;
+        margin-bottom: 14px;
+        break-inside: avoid;
+      }
+      .pdf-info-box h4 {
+        font-size: 12pt;
+        font-weight: 700;
+      }
+      .pdf-info-box p {
+        font-size: 10pt;
+      }
+      .pdf-info-box .pdf-info-sub-item {
+        font-size: 9pt;
+        color: #475569; /* slate-600 */
+        margin-top: 2px;
+      }
+      .pdf-star-rating {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        margin-top: 4px;
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.24.0",
+    "uuid": "https://aistudiocdn.com/uuid@^13.0.0"
+  }
+}
+</script>
+</head>
+  <body class="bg-slate-100 dark:bg-slate-900">
+    <div id="root"></div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script type="module" src="/index.tsx"></script>
+  </body>
+</html>
